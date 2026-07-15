@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Dimensión de clientes con métricas agregadas de valor de vida (lifetime value) y actividad de pedidos."
+    columns:
+      - name: customer_id
+        description: "Llave primaria del cliente."
+        tests:
+          - unique
+          - not_null
+      - name: lifetime_value
+        description: "Suma del valor de todos los pedidos completados del cliente."
+        tests:
+          - not_null
+
+  - name: dim_products
+    description: "Dimensión de productos con categoría, precio y ventas acumuladas."
+    columns:
+      - name: product_id
+        description: "Llave primaria del producto."
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_orders
+    description: "Tabla de hechos a nivel de pedido, con totales agregados desde las líneas de detalle."
+    columns:
+      - name: order_id
+        description: "Llave primaria del pedido."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_total
+        tests:
+          - not_null
+
+  - name: monthly_revenue
+    description: "Ingresos mensuales agregados con acumulado (running total), calculado sobre pedidos completados."
+    columns:
+      - name: month
+        description: "Primer día del mes calendario."
+        tests:
+          - unique
+          - not_null
+      - name: revenue
+        tests:
+          - not_null
